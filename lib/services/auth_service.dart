@@ -1,4 +1,6 @@
+import '../core/security/password_hasher.dart';
 import '../models/user_account.dart';
+import '../repositories/user_repository.dart';
 
 class AuthResult {
   const AuthResult._({required this.success, required this.message, this.user});
@@ -19,10 +21,15 @@ class AuthService {
 
   static final AuthService instance = AuthService._();
 
-  final List<UserAccount> _users = [];
+  UserRepository _repository = SqliteUserRepository();
   UserAccount? _currentUser;
 
   UserAccount? get currentUser => _currentUser;
+
+  void setRepository(UserRepository repository) {
+    _repository = repository;
+    _currentUser = null;
+  }
 
   static String? validateName(String? value) {
     final trimmed = value?.trim() ?? '';
@@ -70,14 +77,14 @@ class AuthService {
     return null;
   }
 
-  AuthResult register({
+  Future<AuthResult> register({
     required String fullName,
     required String username,
     required String email,
     required String phone,
     required String password,
     required String confirmPassword,
-  }) {
+  }) async {
     final validationError =
         validateName(fullName) ??
         validateUsername(username) ??
@@ -89,20 +96,13 @@ class AuthService {
       return AuthResult.failure(validationError);
     }
 
-    final normalizedUsername = username.trim().toLowerCase();
-    final normalizedEmail = email.trim().toLowerCase();
-
-    final usernameExists = _users.any(
-      (u) => u.username.toLowerCase() == normalizedUsername,
-    );
-    if (usernameExists) {
+    final existingUsername = await _repository.findByUsername(username);
+    if (existingUsername != null) {
       return const AuthResult.failure('Username is already registered.');
     }
 
-    final emailExists = _users.any(
-      (u) => u.email.toLowerCase() == normalizedEmail,
-    );
-    if (emailExists) {
+    final existingEmail = await _repository.findByEmail(email);
+    if (existingEmail != null) {
       return const AuthResult.failure('Email is already registered.');
     }
 
@@ -111,14 +111,18 @@ class AuthService {
       username: username.trim(),
       email: email.trim(),
       phone: phone.trim(),
-      password: password,
+      passwordHash: PasswordHasher.hash(password),
+      createdAt: DateTime.now().toUtc(),
     );
-    _users.add(user);
-    return AuthResult.success(user, message: 'Account created successfully.');
+    final saved = await _repository.insert(user);
+    return AuthResult.success(saved, message: 'Account created successfully.');
   }
 
-  AuthResult login({required String username, required String password}) {
-    final normalizedUsername = username.trim().toLowerCase();
+  Future<AuthResult> login({
+    required String username,
+    required String password,
+  }) async {
+    final normalizedUsername = username.trim();
     if (normalizedUsername.isEmpty) {
       return const AuthResult.failure('Please enter your username');
     }
@@ -126,23 +130,21 @@ class AuthService {
       return const AuthResult.failure('Please enter your password');
     }
 
-    for (final user in _users) {
-      if (user.username.toLowerCase() == normalizedUsername &&
-          user.password == password) {
-        _currentUser = user;
-        return AuthResult.success(user, message: 'Login successful.');
-      }
+    final user = await _repository.findByUsername(normalizedUsername);
+    if (user == null || !PasswordHasher.verify(password, user.passwordHash)) {
+      return const AuthResult.failure('Invalid username or password.');
     }
 
-    return const AuthResult.failure('Invalid username or password.');
+    _currentUser = user;
+    return AuthResult.success(user, message: 'Login successful.');
   }
 
   void logout() {
     _currentUser = null;
   }
 
-  void clear() {
-    _users.clear();
+  Future<void> clear() async {
+    await _repository.clear();
     _currentUser = null;
   }
 }

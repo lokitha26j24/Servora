@@ -81,9 +81,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return null;
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final result = AuthService.instance.register(
+    final result = await AuthService.instance.register(
       fullName: _nameController.text,
       username: _usernameController.text,
       email: _emailController.text,
@@ -91,6 +91,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       password: _passwordController.text,
       confirmPassword: _confirmPasswordController.text,
     );
+    if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(result.message)));
     if (result.success) {

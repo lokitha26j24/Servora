@@ -39,12 +39,13 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final result = AuthService.instance.login(
+    final result = await AuthService.instance.login(
       username: _usernameController.text,
       password: _passwordController.text,
     );
+    if (!mounted) return;
     if (!result.success) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(result.message)));

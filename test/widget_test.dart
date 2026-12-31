@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servora/app/app.dart';
 import 'package:servora/core/constants/app_strings.dart';
+import 'package:servora/repositories/user_repository.dart';
 import 'package:servora/services/auth_service.dart';
 
 void main() {
@@ -57,8 +58,8 @@ void main() {
   testWidgets('LoginScreen validates fields and navigates to HomeScreen', (
     tester,
   ) async {
-    AuthService.instance.clear();
-    AuthService.instance.register(
+    AuthService.instance.setRepository(InMemoryUserRepository());
+    await AuthService.instance.register(
       fullName: 'Citizen One',
       username: 'citizen_01',
       email: 'citizen@example.com',
