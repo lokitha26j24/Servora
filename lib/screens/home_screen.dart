@@ -4,6 +4,7 @@ import '../core/constants/app_strings.dart';
 import '../core/theme/app_colors.dart';
 import '../models/civic_service.dart';
 import '../services/auth_service.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/service_card.dart';
 import '../widgets/service_search_delegate.dart';
 import 'application_history_screen.dart';
@@ -104,112 +105,114 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Card(
-              color: AppColors.primary,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Welcome, $userName',
-                      style: textTheme.headlineMedium?.copyWith(
-                        color: Colors.white,
+        child: ResponsiveContainer(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Card(
+                color: AppColors.primary,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Welcome, $userName',
+                        style: textTheme.headlineMedium?.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      AppStrings.homeSubtitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.85),
+                      const SizedBox(height: 6),
+                      Text(
+                        AppStrings.homeSubtitle,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Text('Quick Actions', style: textTheme.titleMedium),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                _QuickActionTile(
-                  icon: Icons.edit_document,
-                  label: 'Apply',
-                  onTap: () => _showActionMessage('Apply'),
+              const SizedBox(height: 20),
+              Text('Quick Actions', style: textTheme.titleMedium),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  _QuickActionTile(
+                    icon: Icons.edit_document,
+                    label: 'Apply',
+                    onTap: () => _showActionMessage('Apply'),
+                  ),
+                  const SizedBox(width: 10),
+                  _QuickActionTile(
+                    icon: Icons.track_changes_rounded,
+                    label: 'Track',
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ApplicationTrackingScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 10),
+                  _QuickActionTile(
+                    icon: Icons.history_rounded,
+                    label: 'History',
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ApplicationHistoryScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 10),
+                  _QuickActionTile(
+                    icon: Icons.support_agent_rounded,
+                    label: 'Help',
+                    onTap: () => _showActionMessage('Help Desk'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Text('Service Categories', style: textTheme.titleMedium),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 40,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: CivicService.categories.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final category = CivicService.categories[index];
+                    return ChoiceChip(
+                      label: Text(category),
+                      selected: _selectedCategory == category,
+                      onSelected: (_) =>
+                          setState(() => _selectedCategory = category),
+                    );
+                  },
                 ),
-                const SizedBox(width: 10),
-                _QuickActionTile(
-                  icon: Icons.track_changes_rounded,
-                  label: 'Track',
+              ),
+              const SizedBox(height: 20),
+              Text('Popular Services', style: textTheme.titleMedium),
+              const SizedBox(height: 10),
+              for (final service in _filteredServices) ...[
+                ServiceCard(
+                  service: service,
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => const ApplicationTrackingScreen(),
+                        builder: (_) => ServiceDetailScreen(service: service),
                       ),
                     );
                   },
                 ),
-                const SizedBox(width: 10),
-                _QuickActionTile(
-                  icon: Icons.history_rounded,
-                  label: 'History',
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const ApplicationHistoryScreen(),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(width: 10),
-                _QuickActionTile(
-                  icon: Icons.support_agent_rounded,
-                  label: 'Help',
-                  onTap: () => _showActionMessage('Help Desk'),
-                ),
+                const SizedBox(height: 12),
               ],
-            ),
-            const SizedBox(height: 20),
-            Text('Service Categories', style: textTheme.titleMedium),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 40,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: CivicService.categories.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final category = CivicService.categories[index];
-                  return ChoiceChip(
-                    label: Text(category),
-                    selected: _selectedCategory == category,
-                    onSelected: (_) =>
-                        setState(() => _selectedCategory = category),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text('Popular Services', style: textTheme.titleMedium),
-            const SizedBox(height: 10),
-            for (final service in _filteredServices) ...[
-              ServiceCard(
-                service: service,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ServiceDetailScreen(service: service),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
             ],
-          ],
+          ),
         ),
       ),
     );
