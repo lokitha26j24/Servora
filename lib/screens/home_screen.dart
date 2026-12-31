@@ -5,6 +5,7 @@ import '../core/theme/app_colors.dart';
 import '../models/civic_service.dart';
 import '../services/auth_service.dart';
 import '../widgets/service_card.dart';
+import 'application_history_screen.dart';
 import 'application_tracking_screen.dart';
 import 'service_detail_screen.dart';
 import 'welcome_screen.dart';
@@ -108,9 +109,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(width: 10),
                 _QuickActionTile(
-                  icon: Icons.folder_outlined,
-                  label: 'Docs',
-                  onTap: () => _showActionMessage('Documents'),
+                  icon: Icons.history_rounded,
+                  label: 'History',
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ApplicationHistoryScreen(),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(width: 10),
                 _QuickActionTile(
