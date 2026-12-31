@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
 import '../models/civic_service.dart';
+import 'application_form_screen.dart';
 
 class ApplicationGuideScreen extends StatefulWidget {
   const ApplicationGuideScreen({super.key, required this.service});
@@ -22,11 +23,9 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
       setState(() => _currentStep += 1);
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Guide completed! Proceed at ${widget.service.officialUrl}',
-        ),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ApplicationFormScreen(service: widget.service),
       ),
     );
   }
@@ -58,7 +57,7 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
                 children: [
                   ElevatedButton(
                     onPressed: details.onStepContinue,
-                    child: Text(isLast ? 'Finish Guide' : 'Next'),
+                    child: Text(isLast ? 'Proceed to Form' : 'Next'),
                   ),
                   const SizedBox(width: 12),
                   if (_currentStep > 0)
