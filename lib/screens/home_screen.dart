@@ -5,6 +5,7 @@ import '../core/theme/app_colors.dart';
 import '../models/civic_service.dart';
 import '../services/auth_service.dart';
 import '../widgets/service_card.dart';
+import 'service_detail_screen.dart';
 import 'welcome_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -138,7 +139,13 @@ class _HomeScreenState extends State<HomeScreen> {
             for (final service in _filteredServices) ...[
               ServiceCard(
                 service: service,
-                onTap: () => _showActionMessage(service.title),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ServiceDetailScreen(service: service),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 12),
             ],

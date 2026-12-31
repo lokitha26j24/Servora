@@ -102,5 +102,11 @@ void main() {
     expect(find.text('Quick Actions'), findsOneWidget);
     expect(find.text('Service Categories'), findsOneWidget);
     expect(find.text('Citizen ID Update'), findsOneWidget);
+
+    await tester.tap(find.text('Citizen ID Update'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Required Documents'), findsOneWidget);
+    expect(find.text('Start Application'), findsOneWidget);
   });
 }
