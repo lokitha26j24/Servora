@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_strings.dart';
 import '../core/theme/app_theme.dart';
-import '../screens/home_screen.dart';
+import '../screens/splash_screen.dart';
 
 class ServoraApp extends StatelessWidget {
   const ServoraApp({super.key});
@@ -14,7 +14,7 @@ class ServoraApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }

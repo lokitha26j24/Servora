@@ -1,12 +1,35 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servora/app/app.dart';
 import 'package:servora/core/constants/app_strings.dart';
 
 void main() {
-  testWidgets('HomeScreen displays Servora branding', (tester) async {
+  testWidgets('SplashScreen displays branding and navigates to WelcomeScreen', (
+    tester,
+  ) async {
     await tester.pumpWidget(const ServoraApp());
 
-    expect(find.text(AppStrings.homeTitle), findsWidgets);
+    expect(find.byIcon(Icons.account_balance_rounded), findsOneWidget);
+    expect(find.text(AppStrings.appName), findsOneWidget);
+    expect(find.text(AppStrings.appTagline), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.welcomeTitle), findsOneWidget);
+    expect(find.text(AppStrings.getStarted), findsOneWidget);
+  });
+
+  testWidgets('WelcomeScreen navigates to HomeScreen on Get Started', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ServoraApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppStrings.getStarted));
+    await tester.pumpAndSettle();
+
     expect(find.text(AppStrings.homeSubtitle), findsOneWidget);
   });
 }
