@@ -101,9 +101,18 @@ void main() {
     expect(find.text('Welcome, Citizen One'), findsOneWidget);
     expect(find.text('Quick Actions'), findsOneWidget);
     expect(find.text('Service Categories'), findsOneWidget);
-    expect(find.text('Citizen ID Update'), findsOneWidget);
+    expect(find.text('Aadhaar Services'), findsOneWidget);
+    expect(find.text('PAN Card Services'), findsOneWidget);
 
-    await tester.tap(find.text('Citizen ID Update'));
+    await tester.scrollUntilVisible(
+      find.text('Voter ID Services'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Voter ID Services'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Aadhaar Services'));
+    await tester.tap(find.text('Aadhaar Services'));
     await tester.pumpAndSettle();
 
     expect(find.text('Required Documents'), findsOneWidget);

@@ -29,20 +29,29 @@ class CivicService {
 
   static const List<CivicService> samples = [
     CivicService(
-      id: 'id-card',
-      title: 'Citizen ID Update',
-      description: 'Update address, phone, or photo on your citizen profile.',
+      id: 'aadhaar',
+      title: 'Aadhaar Services',
+      description: 'Update address, phone number, or download your e-Aadhaar.',
       category: 'Identity Services',
-      icon: Icons.badge_outlined,
+      icon: Icons.fingerprint_rounded,
       processingTime: '3-5 days',
       requirements: [
-        'Existing Citizen ID number',
-        'Proof of updated address or phone',
+        'Aadhaar number or enrollment ID',
+        'Registered mobile number for OTP',
       ],
     ),
     CivicService(
+      id: 'pan-card',
+      title: 'PAN Card Services',
+      description: 'Apply for a new PAN card or request detail corrections.',
+      category: 'Identity Services',
+      icon: Icons.credit_card_outlined,
+      processingTime: '5-7 days',
+      requirements: ['Aadhaar or passport copy', 'Passport-size photograph'],
+    ),
+    CivicService(
       id: 'voter-id',
-      title: 'Voter Registration',
+      title: 'Voter ID Services',
       description: 'Register as a voter or request polling station updates.',
       category: 'Identity Services',
       icon: Icons.how_to_vote_outlined,
