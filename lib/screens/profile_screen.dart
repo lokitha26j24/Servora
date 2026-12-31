@@ -33,14 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
-  String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return 'C';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
-
-  Future<void> _save() async {
+  Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) return;
     final result = await AuthService.instance.updateProfile(
       fullName: _nameController.text,
@@ -50,9 +43,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(result.message)));
-    if (result.success) {
-      setState(() {});
-    }
   }
 
   Future<void> _logout() async {
@@ -69,7 +59,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final user = AuthService.instance.currentUser;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final displayName = user?.fullName ?? 'Guest Citizen';
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
@@ -79,82 +68,96 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Column(
-                  children: [
-                    CircleAvatar(
-                      radius: 36,
-                      backgroundColor:
-                          colorScheme.primary.withValues(alpha: 0.12),
-                      child: Text(
-                        _initials(displayName),
-                        style: textTheme.headlineMedium?.copyWith(
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 26,
+                        backgroundColor: colorScheme.primary.withValues(
+                          alpha: 0.12,
+                        ),
+                        child: Icon(
+                          Icons.person_rounded,
+                          size: 28,
                           color: colorScheme.primary,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(displayName, style: textTheme.titleLarge),
-                    const SizedBox(height: 4),
-                    Text(
-                      user != null ? '@${user.username}' : 'Guest session',
-                      style: textTheme.bodyMedium,
-                    ),
-                  ],
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user?.fullName ?? 'Guest Citizen',
+                              style: textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              user != null
+                                  ? '@${user.username}'
+                                  : 'Not signed in',
+                              style: textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 24),
-              Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextFormField(
-                      controller: _nameController,
-                      enabled: user != null,
-                      decoration: const InputDecoration(
-                        labelText: 'Full Name',
-                        prefixIcon: Icon(Icons.person_outline),
+              const SizedBox(height: 20),
+              if (user != null)
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        controller: _nameController,
+                        decoration: const InputDecoration(
+                          labelText: 'Full Name',
+                          prefixIcon: Icon(Icons.person_outline),
+                        ),
+                        textInputAction: TextInputAction.next,
+                        validator: AuthService.validateName,
                       ),
-                      validator: AuthService.validateName,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _emailController,
-                      enabled: user != null,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.email_outlined),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _emailController,
+                        decoration: const InputDecoration(
+                          labelText: 'Email',
+                          prefixIcon: Icon(Icons.email_outlined),
+                        ),
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        validator: AuthService.validateEmail,
                       ),
-                      keyboardType: TextInputType.emailAddress,
-                      validator: AuthService.validateEmail,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _phoneController,
-                      enabled: user != null,
-                      decoration: const InputDecoration(
-                        labelText: 'Phone Number',
-                        prefixIcon: Icon(Icons.phone_outlined),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _phoneController,
+                        decoration: const InputDecoration(
+                          labelText: 'Phone Number',
+                          prefixIcon: Icon(Icons.phone_outlined),
+                        ),
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.done,
+                        validator: AuthService.validatePhone,
                       ),
-                      keyboardType: TextInputType.phone,
-                      validator: AuthService.validatePhone,
-                    ),
-                    const SizedBox(height: 24),
-                    if (user != null) ...[
+                      const SizedBox(height: 24),
                       ElevatedButton(
-                        onPressed: _save,
+                        onPressed: _saveProfile,
                         child: const Text('Save Changes'),
                       ),
-                      const SizedBox(height: 12),
                     ],
-                    OutlinedButton.icon(
-                      onPressed: _logout,
-                      icon: const Icon(Icons.logout_rounded),
-                      label: const Text('Logout'),
-                    ),
-                  ],
+                  ),
                 ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _logout,
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Logout'),
               ),
             ],
           ),
