@@ -178,6 +178,45 @@ class AuthService {
     return user;
   }
 
+  Future<AuthResult> updateProfile({
+    required String fullName,
+    required String email,
+    required String phone,
+  }) async {
+    final current = _currentUser;
+    if (current == null) {
+      return const AuthResult.failure('Please log in to update your profile.');
+    }
+
+    final validationError = validateName(fullName) ??
+        validateEmail(email) ??
+        validatePhone(phone);
+    if (validationError != null) {
+      return AuthResult.failure(validationError);
+    }
+
+    final normalizedEmail = email.trim().toLowerCase();
+    if (normalizedEmail != current.email.toLowerCase()) {
+      final existingEmail = await _repository.findByEmail(email);
+      if (existingEmail != null) {
+        return const AuthResult.failure('Email is already registered.');
+      }
+    }
+
+    final updated = UserAccount(
+      id: current.id,
+      fullName: fullName.trim(),
+      username: current.username,
+      email: email.trim(),
+      phone: phone.trim(),
+      passwordHash: current.passwordHash,
+      createdAt: current.createdAt,
+    );
+    await _repository.update(updated);
+    _currentUser = updated;
+    return AuthResult.success(updated, message: 'Profile updated.');
+  }
+
   Future<void> logout() => clearSession();
 
   Future<void> clearSession() async {

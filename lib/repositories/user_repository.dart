@@ -5,12 +5,13 @@ abstract class UserRepository {
   Future<UserAccount?> findByUsername(String username);
   Future<UserAccount?> findByEmail(String email);
   Future<UserAccount> insert(UserAccount user);
+  Future<UserAccount> update(UserAccount user);
   Future<void> clear();
 }
 
 class SqliteUserRepository implements UserRepository {
   SqliteUserRepository({AppDatabase? database})
-    : _database = database ?? AppDatabase.instance;
+      : _database = database ?? AppDatabase.instance;
 
   final AppDatabase _database;
 
@@ -56,6 +57,22 @@ class SqliteUserRepository implements UserRepository {
   }
 
   @override
+  Future<UserAccount> update(UserAccount user) async {
+    final db = await _database.database;
+    await db.update(
+      AppDatabase.usersTable,
+      {
+        'full_name': user.fullName,
+        'email': user.email,
+        'phone': user.phone,
+      },
+      where: 'LOWER(username) = ?',
+      whereArgs: [user.username.trim().toLowerCase()],
+    );
+    return user;
+  }
+
+  @override
   Future<void> clear() async {
     final db = await _database.database;
     await db.delete(AppDatabase.usersTable);
@@ -97,6 +114,18 @@ class InMemoryUserRepository implements UserRepository {
     );
     _users.add(saved);
     return saved;
+  }
+
+  @override
+  Future<UserAccount> update(UserAccount user) async {
+    final normalized = user.username.trim().toLowerCase();
+    for (var i = 0; i < _users.length; i++) {
+      if (_users[i].username.toLowerCase() == normalized) {
+        _users[i] = user;
+        return user;
+      }
+    }
+    return user;
   }
 
   @override
