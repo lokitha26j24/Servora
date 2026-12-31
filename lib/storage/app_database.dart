@@ -7,10 +7,11 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const String _dbName = 'servora.db';
-  static const int _dbVersion = 3;
+  static const int _dbVersion = 4;
   static const String usersTable = 'users';
   static const String sessionsTable = 'sessions';
   static const String applicationsTable = 'applications';
+  static const String communityPostsTable = 'community_posts';
 
   Database? _database;
 
@@ -36,6 +37,7 @@ class AppDatabase {
         ''');
         await _createSessionsTable(db);
         await _createApplicationsTable(db);
+        await _createCommunityPostsTable(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -43,6 +45,9 @@ class AppDatabase {
         }
         if (oldVersion < 3) {
           await _createApplicationsTable(db);
+        }
+        if (oldVersion < 4) {
+          await _createCommunityPostsTable(db);
         }
       },
     );
@@ -75,6 +80,22 @@ class AppDatabase {
         address TEXT NOT NULL,
         status TEXT NOT NULL,
         created_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _createCommunityPostsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS $communityPostsTable (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        author_name TEXT NOT NULL,
+        author_role TEXT NOT NULL,
+        category TEXT NOT NULL,
+        posted_at_label TEXT NOT NULL,
+        reply_count INTEGER NOT NULL,
+        helpful_count INTEGER NOT NULL
       )
     ''');
   }

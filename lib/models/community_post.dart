@@ -21,6 +21,34 @@ class CommunityPost {
   final int replyCount;
   final int helpfulCount;
 
+  Map<String, Object?> toMap() {
+    return {
+      'id': id,
+      'title': title,
+      'body': body,
+      'author_name': authorName,
+      'author_role': authorRole,
+      'category': category,
+      'posted_at_label': postedAtLabel,
+      'reply_count': replyCount,
+      'helpful_count': helpfulCount,
+    };
+  }
+
+  factory CommunityPost.fromMap(Map<String, Object?> map) {
+    return CommunityPost(
+      id: map['id'] as String,
+      title: map['title'] as String,
+      body: map['body'] as String,
+      authorName: map['author_name'] as String,
+      authorRole: map['author_role'] as String,
+      category: map['category'] as String,
+      postedAtLabel: map['posted_at_label'] as String,
+      replyCount: map['reply_count'] as int,
+      helpfulCount: map['helpful_count'] as int,
+    );
+  }
+
   static const List<String> categories = [
     'All',
     'Identity',
