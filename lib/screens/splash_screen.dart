@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_strings.dart';
 import '../core/theme/app_colors.dart';
+import '../services/auth_service.dart';
+import 'home_screen.dart';
 import 'welcome_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -24,11 +26,15 @@ class _SplashScreenState extends State<SplashScreen> {
     _navigationTimer = Timer(widget.duration, _goToWelcome);
   }
 
-  void _goToWelcome() {
+  Future<void> _goToWelcome() async {
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
-    );
+    final user = await AuthService.instance.restoreSession();
+    if (!mounted) return;
+    final destination = user != null
+        ? const HomeScreen()
+        : const WelcomeScreen();
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute<void>(builder: (_) => destination));
   }
 
   @override

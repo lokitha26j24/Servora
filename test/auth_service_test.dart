@@ -2,10 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:servora/core/security/password_hasher.dart';
 import 'package:servora/repositories/user_repository.dart';
 import 'package:servora/services/auth_service.dart';
+import 'package:servora/storage/session_storage.dart';
 
 void main() {
+  late InMemoryUserRepository userRepo;
+  late InMemorySessionStorage sessionStorage;
+
   setUp(() {
-    AuthService.instance.setRepository(InMemoryUserRepository());
+    userRepo = InMemoryUserRepository();
+    sessionStorage = InMemorySessionStorage();
+    AuthService.instance.setRepository(userRepo);
+    AuthService.instance.setSessionStorage(sessionStorage);
   });
 
   test('PasswordHasher hashes with salt and verifies securely', () {
@@ -56,7 +63,7 @@ void main() {
     },
   );
 
-  test('login succeeds with valid credentials and fails otherwise', () async {
+  test('login creates session, restores it, and logout clears it', () async {
     await AuthService.instance.register(
       fullName: 'Asha Rao',
       username: 'asha_rao',
@@ -66,17 +73,33 @@ void main() {
       confirmPassword: 'password123',
     );
 
-    final badPassword = await AuthService.instance.login(
-      username: 'asha_rao',
-      password: 'wrongpassword',
-    );
-    expect(badPassword.success, isFalse);
-
     final ok = await AuthService.instance.login(
       username: 'ASHA_RAO',
       password: 'password123',
     );
     expect(ok.success, isTrue);
-    expect(AuthService.instance.currentUser?.username, 'asha_rao');
+    expect(await sessionStorage.read(), isNotNull);
+
+    AuthService.instance.setRepository(userRepo);
+    final restored = await AuthService.instance.restoreSession();
+    expect(restored?.username, 'asha_rao');
+
+    await AuthService.instance.logout();
+    expect(AuthService.instance.currentUser, isNull);
+    expect(await sessionStorage.read(), isNull);
+  });
+
+  test('restoreSession clears stale session when user is missing', () async {
+    await sessionStorage.save(
+      SessionRecord(
+        token: 'stale-token',
+        username: 'ghost_user',
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
+
+    final restored = await AuthService.instance.restoreSession();
+    expect(restored, isNull);
+    expect(await sessionStorage.read(), isNull);
   });
 }

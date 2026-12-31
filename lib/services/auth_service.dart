@@ -1,6 +1,10 @@
+import 'dart:convert';
+import 'dart:math';
+
 import '../core/security/password_hasher.dart';
 import '../models/user_account.dart';
 import '../repositories/user_repository.dart';
+import '../storage/session_storage.dart';
 
 class AuthResult {
   const AuthResult._({required this.success, required this.message, this.user});
@@ -22,6 +26,7 @@ class AuthService {
   static final AuthService instance = AuthService._();
 
   UserRepository _repository = SqliteUserRepository();
+  SessionStorage _sessionStorage = SqliteSessionStorage();
   UserAccount? _currentUser;
 
   UserAccount? get currentUser => _currentUser;
@@ -29,6 +34,10 @@ class AuthService {
   void setRepository(UserRepository repository) {
     _repository = repository;
     _currentUser = null;
+  }
+
+  void setSessionStorage(SessionStorage sessionStorage) {
+    _sessionStorage = sessionStorage;
   }
 
   static String? validateName(String? value) {
@@ -75,6 +84,12 @@ class AuthService {
     if ((value ?? '').isEmpty) return 'Please confirm your password';
     if (value != password) return 'Passwords do not match';
     return null;
+  }
+
+  String _generateToken() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(32, (_) => random.nextInt(256));
+    return base64UrlEncode(bytes);
   }
 
   Future<AuthResult> register({
@@ -135,15 +150,43 @@ class AuthService {
       return const AuthResult.failure('Invalid username or password.');
     }
 
+    await _sessionStorage.save(
+      SessionRecord(
+        token: _generateToken(),
+        username: user.username,
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
     _currentUser = user;
     return AuthResult.success(user, message: 'Login successful.');
   }
 
-  void logout() {
+  Future<UserAccount?> restoreSession() async {
+    final session = await _sessionStorage.read();
+    if (session == null || session.token.isEmpty) {
+      _currentUser = null;
+      return null;
+    }
+
+    final user = await _repository.findByUsername(session.username);
+    if (user == null) {
+      await clearSession();
+      return null;
+    }
+
+    _currentUser = user;
+    return user;
+  }
+
+  Future<void> logout() => clearSession();
+
+  Future<void> clearSession() async {
+    await _sessionStorage.clear();
     _currentUser = null;
   }
 
   Future<void> clear() async {
+    await _sessionStorage.clear();
     await _repository.clear();
     _currentUser = null;
   }

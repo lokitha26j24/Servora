@@ -4,8 +4,13 @@ import 'package:servora/app/app.dart';
 import 'package:servora/core/constants/app_strings.dart';
 import 'package:servora/repositories/user_repository.dart';
 import 'package:servora/services/auth_service.dart';
+import 'package:servora/storage/session_storage.dart';
 
 void main() {
+  setUp(() {
+    AuthService.instance.setRepository(InMemoryUserRepository());
+    AuthService.instance.setSessionStorage(InMemorySessionStorage());
+  });
   testWidgets('SplashScreen displays branding and navigates to WelcomeScreen', (
     tester,
   ) async {
