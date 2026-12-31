@@ -1,71 +1,188 @@
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_strings.dart';
+import '../core/theme/app_colors.dart';
+import '../models/civic_service.dart';
 import '../services/auth_service.dart';
-import '../widgets/servora_header.dart';
+import '../widgets/service_card.dart';
 import 'welcome_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
-  Future<void> _logout(BuildContext context) async {
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _selectedCategory = 'All';
+
+  List<CivicService> get _filteredServices {
+    if (_selectedCategory == 'All') return CivicService.samples;
+    return CivicService.samples
+        .where((s) => s.category == _selectedCategory)
+        .toList();
+  }
+
+  Future<void> _logout() async {
     await AuthService.instance.logout();
-    if (!context.mounted) return;
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
       (route) => false,
     );
   }
 
+  void _showActionMessage(String label) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('$label coming soon.')));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final userName = AuthService.instance.currentUser?.fullName ?? 'Citizen';
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.homeTitle),
         actions: [
           IconButton(
             tooltip: 'Logout',
-            onPressed: () => _logout(context),
+            onPressed: _logout,
             icon: const Icon(Icons.logout_rounded),
           ),
         ],
       ),
       body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Card(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Card(
+              color: AppColors.primary,
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(20),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const ServoraHeader(
-                      icon: Icons.account_balance_rounded,
-                      title: AppStrings.appName,
-                      subtitle: AppStrings.homeSubtitle,
+                    Text(
+                      'Welcome, $userName',
+                      style: textTheme.headlineMedium?.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
-                    const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () {},
-                            child: const Text('Explore Services'),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () {},
-                            child: const Text('Track Status'),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 6),
+                    Text(
+                      AppStrings.homeSubtitle,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.85),
+                      ),
                     ),
                   ],
                 ),
               ),
+            ),
+            const SizedBox(height: 20),
+            Text('Quick Actions', style: textTheme.titleMedium),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                _QuickActionTile(
+                  icon: Icons.edit_document,
+                  label: 'Apply',
+                  onTap: () => _showActionMessage('Apply'),
+                ),
+                const SizedBox(width: 10),
+                _QuickActionTile(
+                  icon: Icons.track_changes_rounded,
+                  label: 'Track',
+                  onTap: () => _showActionMessage('Track Status'),
+                ),
+                const SizedBox(width: 10),
+                _QuickActionTile(
+                  icon: Icons.folder_outlined,
+                  label: 'Docs',
+                  onTap: () => _showActionMessage('Documents'),
+                ),
+                const SizedBox(width: 10),
+                _QuickActionTile(
+                  icon: Icons.support_agent_rounded,
+                  label: 'Help',
+                  onTap: () => _showActionMessage('Help Desk'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Text('Service Categories', style: textTheme.titleMedium),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 40,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: CivicService.categories.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final category = CivicService.categories[index];
+                  return ChoiceChip(
+                    label: Text(category),
+                    selected: _selectedCategory == category,
+                    onSelected: (_) =>
+                        setState(() => _selectedCategory = category),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text('Popular Services', style: textTheme.titleMedium),
+            const SizedBox(height: 10),
+            for (final service in _filteredServices) ...[
+              ServiceCard(
+                service: service,
+                onTap: () => _showActionMessage(service.title),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickActionTile extends StatelessWidget {
+  const _QuickActionTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Expanded(
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: colorScheme.primary, size: 22),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  style: textTheme.labelMedium,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
         ),

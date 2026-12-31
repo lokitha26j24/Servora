@@ -98,6 +98,9 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, AppStrings.login));
     await tester.pumpAndSettle();
 
-    expect(find.text(AppStrings.homeSubtitle), findsOneWidget);
+    expect(find.text('Welcome, Citizen One'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsOneWidget);
+    expect(find.text('Service Categories'), findsOneWidget);
+    expect(find.text('Citizen ID Update'), findsOneWidget);
   });
 }
