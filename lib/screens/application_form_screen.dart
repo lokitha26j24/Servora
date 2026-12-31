@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/civic_service.dart';
 import '../services/application_service.dart';
 import '../services/auth_service.dart';
+import '../services/notification_service.dart';
 import '../widgets/personal_details_form.dart';
 
 class ApplicationFormScreen extends StatelessWidget {
@@ -20,6 +21,7 @@ class ApplicationFormScreen extends StatelessWidget {
       details: data,
       username: username,
     );
+    NotificationService.instance.addApplicationSubmitted(saved);
     if (!context.mounted) return;
     showDialog<void>(
       context: context,

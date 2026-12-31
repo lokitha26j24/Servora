@@ -4,12 +4,15 @@ import '../core/constants/app_strings.dart';
 import '../core/theme/app_colors.dart';
 import '../models/civic_service.dart';
 import '../services/auth_service.dart';
+import '../services/notification_service.dart';
 import '../widgets/service_card.dart';
 import 'application_history_screen.dart';
 import 'application_tracking_screen.dart';
 import 'community_screen.dart';
+import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import 'service_detail_screen.dart';
+import 'service_search_screen.dart';
 import 'welcome_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -27,6 +30,14 @@ class _HomeScreenState extends State<HomeScreen> {
     return CivicService.samples
         .where((s) => s.category == _selectedCategory)
         .toList();
+  }
+
+  void _openService(CivicService service) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ServiceDetailScreen(service: service),
+      ),
+    );
   }
 
   Future<void> _logout() async {
@@ -53,6 +64,34 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text(AppStrings.homeTitle),
         actions: [
           IconButton(
+            tooltip: 'Search services',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ServiceSearchScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.search_rounded),
+          ),
+          IconButton(
+            tooltip: 'Notifications',
+            onPressed: () {
+              Navigator.of(context)
+                  .push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const NotificationsScreen(),
+                    ),
+                  )
+                  .then((_) => setState(() {}));
+            },
+            icon: Badge(
+              isLabelVisible: NotificationService.instance.unreadCount > 0,
+              label: Text('${NotificationService.instance.unreadCount}'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+          ),
+          IconButton(
             tooltip: 'Community',
             onPressed: () {
               Navigator.of(context).push(
@@ -67,9 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
             tooltip: 'Profile',
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ProfileScreen(),
-                ),
+                MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
               );
             },
             icon: const Icon(Icons.person_outline_rounded),
@@ -175,16 +212,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Text('Popular Services', style: textTheme.titleMedium),
             const SizedBox(height: 10),
             for (final service in _filteredServices) ...[
-              ServiceCard(
-                service: service,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ServiceDetailScreen(service: service),
-                    ),
-                  );
-                },
-              ),
+              ServiceCard(service: service, onTap: () => _openService(service)),
               const SizedBox(height: 12),
             ],
           ],
