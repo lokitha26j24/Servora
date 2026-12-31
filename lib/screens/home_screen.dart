@@ -5,6 +5,7 @@ import '../core/theme/app_colors.dart';
 import '../models/civic_service.dart';
 import '../services/auth_service.dart';
 import '../widgets/service_card.dart';
+import 'application_tracking_screen.dart';
 import 'service_detail_screen.dart';
 import 'welcome_screen.dart';
 
@@ -97,7 +98,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 _QuickActionTile(
                   icon: Icons.track_changes_rounded,
                   label: 'Track',
-                  onTap: () => _showActionMessage('Track Status'),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ApplicationTrackingScreen(),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(width: 10),
                 _QuickActionTile(
