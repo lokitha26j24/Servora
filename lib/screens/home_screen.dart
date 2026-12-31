@@ -5,9 +5,11 @@ import '../core/theme/app_colors.dart';
 import '../models/civic_service.dart';
 import '../services/auth_service.dart';
 import '../widgets/service_card.dart';
+import '../widgets/service_search_delegate.dart';
 import 'application_history_screen.dart';
 import 'application_tracking_screen.dart';
 import 'community_screen.dart';
+import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import 'service_detail_screen.dart';
 import 'welcome_screen.dart';
@@ -52,6 +54,27 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text(AppStrings.homeTitle),
         actions: [
+          IconButton(
+            tooltip: 'Search services',
+            onPressed: () {
+              showSearch<CivicService?>(
+                context: context,
+                delegate: ServiceSearchDelegate(),
+              );
+            },
+            icon: const Icon(Icons.search_rounded),
+          ),
+          IconButton(
+            tooltip: 'Notifications',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationsScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.notifications_outlined),
+          ),
           IconButton(
             tooltip: 'Community',
             onPressed: () {
