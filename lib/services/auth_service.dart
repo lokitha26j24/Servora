@@ -185,12 +185,11 @@ class AuthService {
   }) async {
     final current = _currentUser;
     if (current == null) {
-      return const AuthResult.failure('Please log in to update your profile.');
+      return const AuthResult.failure('No active user session.');
     }
 
-    final validationError = validateName(fullName) ??
-        validateEmail(email) ??
-        validatePhone(phone);
+    final validationError =
+        validateName(fullName) ?? validateEmail(email) ?? validatePhone(phone);
     if (validationError != null) {
       return AuthResult.failure(validationError);
     }
@@ -198,7 +197,9 @@ class AuthService {
     final normalizedEmail = email.trim().toLowerCase();
     if (normalizedEmail != current.email.toLowerCase()) {
       final existingEmail = await _repository.findByEmail(email);
-      if (existingEmail != null) {
+      if (existingEmail != null &&
+          existingEmail.username.toLowerCase() !=
+              current.username.toLowerCase()) {
         return const AuthResult.failure('Email is already registered.');
       }
     }
