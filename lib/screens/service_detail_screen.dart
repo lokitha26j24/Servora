@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
 import '../models/civic_service.dart';
+import 'application_guide_screen.dart';
 
 class ServiceDetailScreen extends StatelessWidget {
   const ServiceDetailScreen({super.key, required this.service});
@@ -182,11 +183,9 @@ class ServiceDetailScreen extends StatelessWidget {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Application for ${service.title} coming soon.',
-                    ),
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ApplicationGuideScreen(service: service),
                   ),
                 );
               },

@@ -130,5 +130,12 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Apply Now'), findsOneWidget);
+
+    await tester.tap(find.text('Apply Now'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Check Eligibility'), findsOneWidget);
+    expect(find.text('Follow Procedure'), findsOneWidget);
+    expect(find.text('Submit on Official Portal'), findsOneWidget);
   });
 }
