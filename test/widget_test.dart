@@ -115,7 +115,20 @@ void main() {
     await tester.tap(find.text('Aadhaar Services'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Eligibility'), findsOneWidget);
     expect(find.text('Required Documents'), findsOneWidget);
-    expect(find.text('Start Application'), findsOneWidget);
+    expect(find.text('Procedure'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Official Link'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Official Link'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Apply Now'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Apply Now'), findsOneWidget);
   });
 }
