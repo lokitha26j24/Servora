@@ -7,8 +7,9 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const String _dbName = 'servora.db';
-  static const int _dbVersion = 1;
+  static const int _dbVersion = 2;
   static const String usersTable = 'users';
+  static const String sessionsTable = 'sessions';
 
   Database? _database;
 
@@ -32,9 +33,26 @@ class AppDatabase {
             created_at TEXT NOT NULL
           )
         ''');
+        await _createSessionsTable(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createSessionsTable(db);
+        }
       },
     );
     return _database!;
+  }
+
+  static Future<void> _createSessionsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS $sessionsTable (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        token TEXT NOT NULL,
+        username TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )
+    ''');
   }
 
   Future<void> close() async {
