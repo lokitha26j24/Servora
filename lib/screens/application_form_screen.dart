@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/civic_service.dart';
+import '../services/application_service.dart';
 import '../services/auth_service.dart';
 import '../widgets/personal_details_form.dart';
 
@@ -9,14 +10,24 @@ class ApplicationFormScreen extends StatelessWidget {
 
   final CivicService service;
 
-  void _onSubmitted(BuildContext context, PersonalDetailsData data) {
-    final refId = 'SRV-${DateTime.now().millisecondsSinceEpoch % 1000000}';
+  Future<void> _onSubmitted(
+    BuildContext context,
+    PersonalDetailsData data,
+  ) async {
+    final username = AuthService.instance.currentUser?.username ?? 'guest';
+    final saved = await ApplicationService.instance.submit(
+      service: service,
+      details: data,
+      username: username,
+    );
+    if (!context.mounted) return;
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Application Submitted'),
         content: Text(
-          'Your ${service.title} application for ${data.fullName} has been recorded.\n\nReference ID: $refId',
+          'Your ${service.title} application for ${saved.fullName} has been saved.\n\n'
+          'Reference ID: ${saved.referenceNumber}',
         ),
         actions: [
           TextButton(
