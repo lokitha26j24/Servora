@@ -32,4 +32,24 @@ void main() {
 
     expect(find.text(AppStrings.homeSubtitle), findsOneWidget);
   });
+
+  testWidgets('RegisterScreen validates required fields', (tester) async {
+    await tester.pumpWidget(const ServoraApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppStrings.register));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Create Account'));
+    await tester.tap(find.text('Create Account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Please enter your full name'), findsOneWidget);
+    expect(find.text('Please enter a username'), findsOneWidget);
+    expect(find.text('Please enter your email'), findsOneWidget);
+    expect(find.text('Please enter your phone number'), findsOneWidget);
+    expect(find.text('Please enter a password'), findsOneWidget);
+    expect(find.text('Please confirm your password'), findsOneWidget);
+  });
 }

@@ -4,6 +4,7 @@ import '../core/constants/app_strings.dart';
 import '../core/theme/app_colors.dart';
 import '../widgets/servora_header.dart';
 import 'home_screen.dart';
+import 'register_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -81,8 +82,13 @@ class WelcomeScreen extends StatelessWidget {
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton(
-                            onPressed: () =>
-                                _showComingSoon(context, AppStrings.register),
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const RegisterScreen(),
+                                ),
+                              );
+                            },
                             child: const Text(AppStrings.register),
                           ),
                         ),
