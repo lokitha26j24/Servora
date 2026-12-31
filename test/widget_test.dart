@@ -17,17 +17,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.welcomeTitle), findsOneWidget);
-    expect(find.text(AppStrings.getStarted), findsOneWidget);
+    expect(find.text(AppStrings.welcomeIntro), findsOneWidget);
+    expect(find.text(AppStrings.login), findsOneWidget);
+    expect(find.text(AppStrings.register), findsOneWidget);
   });
 
-  testWidgets('WelcomeScreen navigates to HomeScreen on Get Started', (
-    tester,
-  ) async {
+  testWidgets('WelcomeScreen navigates to HomeScreen as guest', (tester) async {
     await tester.pumpWidget(const ServoraApp());
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(AppStrings.getStarted));
+    await tester.tap(find.text(AppStrings.continueAsGuest));
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.homeSubtitle), findsOneWidget);
