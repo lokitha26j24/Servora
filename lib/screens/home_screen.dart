@@ -41,9 +41,30 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _showActionMessage(String label) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$label coming soon.')));
+  void _showHelpDeskDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Citizen Help Desk'),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Helpline: 1800-000-1234 (Demo)'),
+            SizedBox(height: 6),
+            Text('Hours: Mon–Sat, 9:00 AM – 6:00 PM'),
+            SizedBox(height: 6),
+            Text('Email: support@servora.example.gov'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -141,7 +162,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   _QuickActionTile(
                     icon: Icons.edit_document,
                     label: 'Apply',
-                    onTap: () => _showActionMessage('Apply'),
+                    onTap: () {
+                      showSearch<CivicService?>(
+                        context: context,
+                        delegate: ServiceSearchDelegate(),
+                      );
+                    },
                   ),
                   const SizedBox(width: 10),
                   _QuickActionTile(
@@ -171,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _QuickActionTile(
                     icon: Icons.support_agent_rounded,
                     label: 'Help',
-                    onTap: () => _showActionMessage('Help Desk'),
+                    onTap: _showHelpDeskDialog,
                   ),
                 ],
               ),
