@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servora/app/app.dart';
 import 'package:servora/core/constants/app_strings.dart';
+import 'package:servora/services/auth_service.dart';
 
 void main() {
   testWidgets('SplashScreen displays branding and navigates to WelcomeScreen', (
@@ -56,6 +57,16 @@ void main() {
   testWidgets('LoginScreen validates fields and navigates to HomeScreen', (
     tester,
   ) async {
+    AuthService.instance.clear();
+    AuthService.instance.register(
+      fullName: 'Citizen One',
+      username: 'citizen_01',
+      email: 'citizen@example.com',
+      phone: '9876543210',
+      password: 'secure123',
+      confirmPassword: 'secure123',
+    );
+
     await tester.pumpWidget(const ServoraApp());
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
