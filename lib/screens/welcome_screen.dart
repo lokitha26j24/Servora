@@ -4,15 +4,11 @@ import '../core/constants/app_strings.dart';
 import '../core/theme/app_colors.dart';
 import '../widgets/servora_header.dart';
 import 'home_screen.dart';
+import 'login_screen.dart';
 import 'register_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
-
-  void _showComingSoon(BuildContext context, String action) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$action screen coming soon.')));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,8 +69,13 @@ class WelcomeScreen extends StatelessWidget {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: () =>
-                                _showComingSoon(context, AppStrings.login),
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const LoginScreen(),
+                                ),
+                              );
+                            },
                             child: const Text(AppStrings.login),
                           ),
                         ),

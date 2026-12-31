@@ -52,4 +52,35 @@ void main() {
     expect(find.text('Please enter a password'), findsOneWidget);
     expect(find.text('Please confirm your password'), findsOneWidget);
   });
+
+  testWidgets('LoginScreen validates fields and navigates to HomeScreen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ServoraApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppStrings.login));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ElevatedButton, AppStrings.login));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Please enter your username'), findsOneWidget);
+    expect(find.text('Please enter your password'), findsOneWidget);
+    expect(find.text('Forgot Password?'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Username'),
+      'citizen_01',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'secure123',
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, AppStrings.login));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.homeSubtitle), findsOneWidget);
+  });
 }
